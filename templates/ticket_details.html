@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }} · IT Helpdesk{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><div class="eyebrow">REQUEST DETAILS</div><h1>Ticket #{{ ticket.id }}</h1><p class="muted-text">Review the request, collaborate, and track its history.</p></div>
+    <a href="{{ url_for('home') }}" class="button button-secondary">Back to dashboard</a>
+</header>
+
+<section class="panel ticket-overview">
+    <div class="ticket-overview-heading">
+        <div><span class="eyebrow">{{ ticket.category }}</span><h2>{{ ticket.issue }}</h2><p class="muted-text">Submitted by {{ ticket.name }} · {{ ticket.created_at }}</p></div>
+        <span class="status-badge status-badge-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span>
+    </div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Priority</span><strong><span class="priority-badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></strong></div>
+        <div class="detail-item"><span>Assigned to</span><strong>{{ ticket.assigned_to or 'Unassigned' }}</strong></div>
+        <div class="detail-item"><span>Category</span><strong>{{ ticket.category }}</strong></div>
+        <div class="detail-item"><span>Created</span><strong>{{ ticket.created_at }}</strong></div>
+    </div>
+    <div class="description-box"><h3>Problem description</h3><p>{{ ticket.description }}</p></div>
+
+    <section class="subsection comments-box" aria-labelledby="comments-heading">
+        <div class="section-heading"><div><h3 id="comments-heading">Comments &amp; work notes</h3><p class="muted-text">Keep the conversation and troubleshooting notes together.</p></div></div>
+        <div class="entry-list">
+            {% for comment in comments %}
+                <article class="timeline-entry comment-entry">
+                    <div class="entry-meta"><strong>{{ comment.author_name }}</strong><span class="role-label">{{ comment.author_role|replace('_', ' ')|title }}</span><time>{{ comment.created_at }}</time></div>
+                    <p>{{ comment.comment }}</p>
+                </article>
+            {% else %}
+                <p class="empty-copy">No comments yet.</p>
+            {% endfor %}
+        </div>
+        <form action="{{ url_for('add_ticket_comment', ticket_id=ticket.id) }}" method="POST" class="form-stack comment-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="comment">Add a comment or work note</label>
+            <textarea id="comment" name="comment" rows="4" required></textarea>
+            <div><button type="submit" class="button button-primary">Add comment</button></div>
+        </form>
+    </section>
+
+    <section class="subsection activity-box" aria-labelledby="activity-heading">
+        <div class="section-heading"><div><h3 id="activity-heading">Ticket activity history</h3><p class="muted-text">A timeline of changes made to this request.</p></div></div>
+        <div class="timeline-list">
+            {% for activity in activities %}
+                <article class="timeline-entry activity-entry">
+                    <span class="timeline-dot"></span>
+                    <div><p><strong>{{ activity.actor_name }}</strong> <span class="muted-text">({{ activity.actor_role|replace('_', ' ')|title }})</span>
+                        {% if activity.activity_type == 'created' %}created this ticket.
+                        {% elif activity.activity_type == 'assigned' %}changed the assignment from {{ activity.old_value }} to {{ activity.new_value }}.
+                        {% elif activity.activity_type == 'status_changed' %}changed the status from {{ activity.old_value }} to {{ activity.new_value }}.
+                        {% elif activity.activity_type == 'comment_added' %}added a comment.
+                        {% else %}performed an activity.{% endif %}</p><time>{{ activity.created_at }}</time></div>
+                </article>
+            {% else %}
+                <p class="empty-copy">No activity has been recorded for this ticket yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="assignment-box">
+        <div><h3>Assign support agent</h3><p class="muted-text">Choose an active agent or leave this ticket unassigned.</p></div>
+        <form action="{{ url_for('assign_ticket', ticket_id=ticket.id) }}" method="POST" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="sr-only" for="assigned-to">Support agent</label>
+            <select id="assigned-to" name="assigned_to" required>
+                <option value="Unassigned">Unassigned</option>
+                {% for agent in agents %}
+                    <option value="{{ agent['username'] }}" {% if ticket['assigned_to'] == agent['full_name'] %}selected{% endif %}>{{ agent['full_name'] }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="button button-primary">Save assignment</button>
+        </form>
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}User management · IT Helpdesk{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><div class="eyebrow">ADMINISTRATION</div><h1>User management</h1><p class="muted-text">Manage helpdesk accounts and support-agent access.</p></div>
+</header>
+
+<section class="panel form-panel user-create-panel">
+    <div class="panel-heading"><div><h2>Add new user</h2><p class="muted-text">Create an administrator or support-agent account.</p></div></div>
+    <form method="POST" action="{{ url_for('add_user') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-field"><label for="new-full-name">Full name</label><input id="new-full-name" type="text" name="full_name" placeholder="Enter full name" required></div>
+        <div class="form-field"><label for="new-username">Username</label><input id="new-username" type="text" name="username" placeholder="Choose a username" required></div>
+        <div class="form-field"><label for="new-password">Password</label><input id="new-password" type="password" name="password" placeholder="Minimum 8 characters" minlength="8" required></div>
+        <div class="form-field"><label for="new-role">Role</label><select id="new-role" name="role" required><option value="support_agent">Support Agent</option><option value="admin">Admin</option></select></div>
+        <div class="form-field form-field-full"><button type="submit" class="button button-primary">Create user</button></div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><div><h2>Registered users</h2><p class="muted-text">Edit account details or change support-agent status.</p></div></div>
+    <div class="table-wrap">
+        <table class="data-table users-table">
+            <thead><tr><th>ID</th><th>Account</th><th>Role</th><th>Status</th><th>Edit details</th><th>Access</th></tr></thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td class="ticket-number">{{ user["id"] }}</td>
+                    <td><strong class="table-primary">{{ user["full_name"] }}</strong><span class="table-secondary">@{{ user["username"] }}</span></td>
+                    <td>{{ user["role"]|replace('_', ' ')|title }}</td>
+                    <td><span class="account-badge {{ 'account-active' if user['is_active'] else 'account-inactive' }}"><span></span>{{ "Active" if user["is_active"] else "Inactive" }}</span></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('edit_user', user_id=user['id']) }}" class="user-edit-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label class="sr-only" for="username-{{ user['id'] }}">Username</label>
+                            <input id="username-{{ user['id'] }}" type="text" name="username" value="{{ user['username'] }}" required>
+                            <label class="sr-only" for="full-name-{{ user['id'] }}">Full name</label>
+                            <input id="full-name-{{ user['id'] }}" type="text" name="full_name" value="{{ user['full_name'] }}" required>
+                            <button type="submit" class="button button-small button-secondary">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        {% if user["role"] == "support_agent" %}
+                            <form method="POST" action="{{ url_for('set_agent_active', user_id=user['id'], active=0 if user['is_active'] else 1) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="button button-small {{ 'button-danger' if user['is_active'] else 'button-success' }}">{{ "Deactivate" if user["is_active"] else "Reactivate" }}</button>
+                            </form>
+                        {% else %}<span class="muted-text">Managed by owner</span>{% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="empty-state">No users found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

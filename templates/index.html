@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · IT Helpdesk{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <div class="eyebrow">SUPPORT OPERATIONS</div>
+        <h1>Dashboard</h1>
+        <p class="muted-text">Track requests and keep support work moving.</p>
+    </div>
+    <a href="{{ url_for('create_ticket') }}" class="button button-primary">＋ Create ticket</a>
+</header>
+
+<section class="stats-grid" aria-label="Ticket statistics">
+    <article class="stat-card"><span class="stat-label">Total tickets</span><strong>{{ total }}</strong><span class="stat-mark mark-blue">↗</span></article>
+    <article class="stat-card"><span class="stat-label">Open</span><strong>{{ open_count }}</strong><span class="stat-mark mark-amber">○</span></article>
+    <article class="stat-card"><span class="stat-label">In progress</span><strong>{{ progress_count }}</strong><span class="stat-mark mark-violet">◷</span></article>
+    <article class="stat-card"><span class="stat-label">Resolved</span><strong>{{ resolved_count }}</strong><span class="stat-mark mark-green">✓</span></article>
+</section>
+
+<section class="panel" id="recent-tickets">
+    <div class="panel-heading">
+        <div><h2>Ticket management</h2><p class="muted-text">Review requests and update their status.</p></div>
+    </div>
+    <form action="{{ url_for('home') }}" method="GET" class="filter-form">
+        <label class="search-field"><span class="sr-only">Search employee or issue</span>
+            <span class="search-icon">⌕</span>
+            <input type="text" name="search" placeholder="Search employee or issue..." value="{{ search }}">
+        </label>
+        <label><span class="sr-only">Filter by status</span>
+            <select name="status">
+                <option value="">All statuses</option>
+                <option value="Open" {% if status_filter == 'Open' %}selected{% endif %}>Open</option>
+                <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In progress</option>
+                <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+        </label>
+        <label><span class="sr-only">Filter by priority</span>
+            <select name="priority">
+                <option value="">All priorities</option>
+                <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option>
+                <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option>
+            </select>
+        </label>
+        <button type="submit" class="button button-primary">Search</button>
+        <a href="{{ url_for('home') }}" class="button button-secondary">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Ticket</th><th>Employee</th><th>Issue</th><th>Category</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for ticket in tickets %}
+                <tr>
+                    <td class="ticket-number">#{{ ticket.id }}</td>
+                    <td>{{ ticket.name }}</td>
+                    <td class="issue-cell">{{ ticket.issue }}</td>
+                    <td>{{ ticket.category }}</td>
+                    <td><span class="priority-badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
+                    <td>
+                        <form action="{{ url_for('update_status', ticket_id=ticket.id) }}" method="POST" class="status-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label class="sr-only" for="status-{{ ticket.id }}">Status for ticket {{ ticket.id }}</label>
+                            <select id="status-{{ ticket.id }}" name="status" class="status-control status-{{ ticket.status|lower|replace(' ', '-') }}" onchange="this.form.submit()">
+                                <option value="Open" {% if ticket.status == 'Open' %}selected{% endif %}>Open</option>
+                                <option value="In Progress" {% if ticket.status == 'In Progress' %}selected{% endif %}>In progress</option>
+                                <option value="Resolved" {% if ticket.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td><a href="{{ url_for('ticket_details', ticket_id=ticket.id) }}" class="button button-small button-secondary">View details</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="empty-state">No tickets match your search.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

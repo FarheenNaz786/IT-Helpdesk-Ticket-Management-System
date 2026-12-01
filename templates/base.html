@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IT Helpdesk{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% block layout %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">H</span>
+            <span>Helpdesk<span class="brand-subtitle">Service workspace</span></span>
+        </a>
+
+        <p class="sidebar-label">Workspace</p>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a class="nav-link {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+            <a class="nav-link" href="{{ url_for('home') }}#recent-tickets">
+                <span class="nav-icon">☷</span> All tickets
+            </a>
+            <a class="nav-link {% if request.endpoint == 'create_ticket' %}is-active{% endif %}" href="{{ url_for('create_ticket') }}">
+                <span class="nav-icon">＋</span> Create ticket
+            </a>
+            {% if session.get('role') == 'admin' %}
+            <a class="nav-link {% if request.endpoint == 'manage_users' %}is-active{% endif %}" href="{{ url_for('manage_users') }}">
+                <span class="nav-icon">♙</span> User management
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile-chip">
+                <span class="avatar">{{ session.get('full_name', 'U')[:1] | upper }}</span>
+                <span class="profile-text"><strong>{{ session.get('full_name', 'User') }}</strong><small>{{ session.get('role', '') | replace('_', ' ') | title }}</small></span>
+            </div>
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="nav-link logout-btn"><span class="nav-icon">↪</span> Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
+</body>
+</html>

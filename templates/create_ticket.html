@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create ticket · IT Helpdesk{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><div class="eyebrow">NEW REQUEST</div><h1>Create a support ticket</h1><p class="muted-text">Share the details so the support team can help.</p></div>
+    <a href="{{ url_for('home') }}" class="button button-secondary">Back to dashboard</a>
+</header>
+
+<form action="{{ url_for('create_ticket') }}" method="POST" class="panel form-panel ticket-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+        <div class="form-field form-field-full"><label for="name">Your name</label><input id="name" type="text" name="name" autocomplete="name" required></div>
+        <div class="form-field form-field-full"><label for="issue">Issue title</label><input id="issue" type="text" name="issue" required></div>
+        <div class="form-field"><label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option><option value="Network">Network</option><option value="Hardware">Hardware</option><option value="Software">Software</option><option value="Account Access">Account Access</option><option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-field"><label for="priority">Priority</label>
+            <select id="priority" name="priority" required><option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option></select>
+        </div>
+        <div class="form-field form-field-full"><label for="description">Describe your problem</label><textarea id="description" name="description" rows="6" required></textarea></div>
+    </div>
+    <div class="form-actions"><button type="submit" class="button button-primary">Submit ticket</button><a href="{{ url_for('home') }}" class="button button-secondary">Cancel</a></div>
+</form>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

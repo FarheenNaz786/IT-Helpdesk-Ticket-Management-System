@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign in · IT Helpdesk{% endblock %}
+{% block layout %}
+<main class="auth-layout">
+    <a class="brand auth-brand" href="{{ url_for('login') }}">
+        <span class="brand-mark">H</span>
+        <span>Helpdesk<span class="brand-subtitle">IT service workspace</span></span>
+    </a>
+    <section class="auth-card">
+        <div class="eyebrow">WELCOME BACK</div>
+        <h1>Sign in to your account</h1>
+        <p class="muted-text">Access your support workspace and manage requests.</p>
+
+        {% if error %}
+            <p class="flash-message flash-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" autocomplete="username" required autofocus>
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+            <button type="submit" class="button button-primary button-wide">Sign in</button>
+        </form>
+        <p class="auth-footnote">Sign in with an account provided by your helpdesk administrator.</p>
+    </section>
+    <p class="auth-copyright">IT Helpdesk · Support operations</p>
+</main>
+{% endblock %}
